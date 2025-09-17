@@ -1,0 +1,32 @@
+version: '3.7'
+
+services:
+  web-service:
+    build:
+      context: ./apache-php
+      target: DEV
+      args:
+        - DOCKER_REPO_URL=${PRIVATE_DOCKER_REPO_URL}
+        - DOCKERIMAGE=${APACHE_DOCKERIMAGE}
+    container_name: ${APACHE_CONTAINERNAME}
+    env_file:
+      - .env
+    environment:
+      APACHE_WWW_DATA_UID: ${USER_UID}
+      APACHE_WWW_DATA_GID: ${USER_GID}
+      XDEBUG_ENABLED: ${APACHE_XDEBUG_ENABLED}
+    volumes:
+      - ${PROJECT_SRC}/build:${APACHE_APP_PATH}:cached
+    depends_on:
+      - ${NODEJS_SERVICE}
+    ports:
+      - "${APACHE_HTTP_PORT_EXPOSE}:80"
+      - "${APACHE_HTTPS_PORT_EXPOSE}:443"
+    working_dir: ${APACHE_APP_PATH}
+
+  nodejs-service:
+    build:
+      target: DEV
+    container_name: ${NODEJS_CONTAINERNAME}
+    ports:
+      - "${NODEJS_HTTP_PORT_EXPOSE}:8080"

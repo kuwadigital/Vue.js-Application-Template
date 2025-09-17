@@ -1,0 +1,15 @@
+version: "2"
+syncs:
+  ${MAGICSYNC_CONTAINERNAME}-web:
+    notify_terminal: true
+    src: '${PROJECT_SRC}/build'
+    sync_excludes: []
+    sync_userid: '${USER_UID}'
+    sync_groupid: '${USER_GID}'
+
+  ${MAGICSYNC_CONTAINERNAME}-nodejs:
+    notify_terminal: true
+    src: '${PROJECT_SRC}'
+    sync_excludes: ['.git', '.idea']
+    sync_userid: '${USER_UID}'
+    sync_groupid: '${USER_GID}'

@@ -1,0 +1,259 @@
+{
+  "header": "Multi Step Form heading",
+  "money": "Beitrag $0.00",
+  "stepper": {
+    "steps": [
+      {
+        "title": "Fahrer"
+      },
+      {
+        "title": "Fahrzeug"
+      },
+      {
+        "title": "Angebot"
+      }
+    ]
+  },
+  "step1": {
+    "radioBar": {
+      "label1": "Fahrzeug wechseln",
+      "label2": "Versicherung wechseln",
+      "text1": "neuer Vertrag",
+      "text2": "weitere Fahrzeuge"
+    },
+    "formHeader": {
+      "count": "1",
+      "label": "Wer fährt das Fahrzueg?"
+    },
+    "checkbox1": {
+      "label1": "Sie",
+      "label2": "Partner /-in",
+      "label3": "Andere - Geburtsjahr"
+    },
+    "radioButton": {
+      "header": "Kundengruppe",
+      "radioButtonsGroup": "Kundengruppe",
+      "labels": [
+        "Sonstiges",
+        "öffentliche Kommunen",
+        "öffentlicher Dienst Land & Bund"
+      ]
+    },
+    "toggle": {
+      "tooltip": "this is the toolip text",
+      "label": "Begleitedes Fahren 17 Jahren",
+      "left": "Nein",
+      "right": "Ja"
+    },
+    "checkbox2": {
+      "header": "Wohnsituation",
+      "label1": "Eigentümer",
+      "label2": "Mieter"
+    },
+    "inputBox": {
+      "label": "Postleitzahl Wohnort"
+    }
+  },
+  "step2": {
+    "radioBar": {
+      "label1": "Fahrzeug wechseln",
+      "label2": "Versicherung wechseln",
+      "text1": "neuer Vertrag",
+      "text2": "weitere Fahrzeuge"
+    },
+    "formHeader": {
+      "count": "2",
+      "label": "Wählen Sie Ihr Fahrzeug aus"
+    },
+    "tabs": {
+      "label1": "Fahrzeug aus der Liste wählen",
+      "label2": "Fahrzeugwahl mit HSN / TSN Nr.",
+      "tooltip": "this is the tooltip hover text"
+    },
+    "firstSection": {
+      "input1": "Marke",
+      "input2": "Model",
+      "input3": "Motor",
+      "input4": "Erstzulassung des Fahrzeugs",
+      "input5": "Erstzulassung auf dem Halter"
+    },
+    "secondSection": {
+      "title": "Ihr Fahrzeug",
+      "text": "Neue Auswahl",
+      "box1": {
+        "left": [
+          "Marke:",
+          "Modell:",
+          "Leistung:",
+          "HSN/TSN:"
+        ],
+        "right": [
+          "Audi",
+          "A6 Quottro, 100 91",
+          "128 PS | 174 KW | 1990-1997",
+          "0500 / 372"
+        ]
+      },
+      "box2": {
+        "left": [
+          "Erstzulassung des Fahrzeugs:",
+          "Erstzulassung auf dem Halter:"
+        ],
+        "right": [
+          "01.07.2018",
+          "01.08.2018"
+        ],
+        "toggle": {
+          "label": "Begletedes Fahren ab 17 Jahren",
+          "left": "Nein",
+          "right": "Ja"
+        }
+      },
+      "input1": "Schandenfreiheitsklasse (SF-Klasse)",
+      "input2": "Kasko (SF-klasse)",
+      "slider": {
+        "tooltip": "This is the tooptip text",
+        "label": "Fahrleistung im Jahr",
+        "range": [
+          "unter 15000 km",
+          "15000 km",
+          "über 15000 km"
+        ]
+      }
+    }
+  },
+  "step3": {
+    "radioOptionsBar": {
+      "label": "Ihre Angaben zu Fahrzeug wechseln",
+      "items": [
+        "Audi",
+        "A6 Quottro, 100 91",
+        "128 PS / 174 KW",
+        "2010",
+        "2014",
+        "HSN / TSN: 0500 / 372"
+      ]
+    },
+    "formHeader": {
+      "count": "3",
+      "label": "Ihr Tarif",
+      "text": "Angebot speichern"
+    },
+    "radioOptions": [
+      {
+        "label": "Spar-Tarif",
+        "leftNote": "Der tarif für Preisbewusste",
+        "amount": "$45,00",
+        "rightNote": "pro Monat",
+        "tooltip": "tooltip text"
+      },
+      {
+        "label": "Preis-Leistung-Tarif",
+        "leftNote": "Der tarif für alle Fälle",
+        "amount": "$69,00",
+        "rightNote": "pro Monat",
+        "tooltip": "tooltip text"
+      },
+      {
+        "label": "Sorglos-Tarif",
+        "leftNote": "Der tarif mit voller Sicherheit",
+        "amount": "$90,00",
+        "rightNote": "pro Monat",
+        "tipp": "true"
+      },
+      {
+        "label": "Individual-Tarif",
+        "leftNote": "Preisangebot der GVV anpassen",
+        "amount": "$--,--",
+        "rightNote": "pro Monat",
+        "tooltip": "tooltip text"
+      }
+    ],
+    "greyWhiteBoxes": [
+      {
+        "component": "slider",
+        "label": "Fahrleistung im Jahr",
+        "range": [
+          "unter 15.000 km",
+          "15000 km",
+          "über 15.000 km"
+        ],
+        "tooltip": "tooltip text"
+      },
+      {
+        "component": "toggle",
+        "label": "Tarif",
+        "left": "Basic",
+        "tooltip": "tooltip text",
+        "right": "Classic"
+      },
+      {
+        "component": "slider",
+        "label": "KFZ-Versicherung",
+        "range": [
+          "Vollkasko",
+          "Teilkasko",
+          "Kein kasko"
+        ],
+        "tooltip": "tooltip text"
+      },
+      {
+        "component": "checkbox",
+        "header": "KFZ-Unfallversicherung",
+        "tooltip": "this is tooltip",
+        "label": "$45,00"
+      },
+      {
+        "component": "toggle",
+        "label": "Werkstattbindung",
+        "left": "Nein",
+        "tooltip": "tooltip text",
+        "right": "Ja"
+      },
+      {
+        "component": "checkbox",
+        "header": "Fahrerschutz",
+        "tooltip": "this is tooltip",
+        "label": "$21,00"
+      },
+      {
+        "component": "toggle",
+        "label": "Kasko Plus",
+        "left": "Nein",
+        "tooltip": "tooltip text",
+        "right": "Ja"
+      },
+      {
+        "component": "checkbox",
+        "header": "Autoschutzbrief",
+        "tooltip": "this is tooltip",
+        "label": "$17,50"
+      },
+      {
+        "component": "slider",
+        "label": "Bezahlung",
+        "range": [
+          "jährlich",
+          "1/2 jährlich",
+          "1/4 jährlich"
+        ],
+        "tooltip": "Tooltip text"
+      },
+      {
+        "component": "slider",
+        "label": "Selbstbeteiligung",
+        "range": [
+          "ohne",
+          "$150,00",
+          "$300,00",
+          "$500,00"
+        ],
+        "tooltip": "Tooltip text"
+      }
+    ]
+  },
+  "formButtons": {
+    "back": "Zurück",
+    "next": "Weiter"
+  }
+}

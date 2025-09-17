@@ -1,0 +1,483 @@
+@Library('jenkins-shared-libraries') _
+
+pipeline {
+    agent any
+    options {
+        parallelsAlwaysFailFast()
+        //gitLabConnection('macrocom-gitlab')
+        gitlabBuilds(builds: ['init', 'build', 'test: codestyle-check', 'test: unit', 'test: functional'])
+        buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '30'))
+        disableConcurrentBuilds()
+    }
+    triggers {
+        gitlab(
+            triggerOnPush: true,
+            triggerOnMergeRequest: true,
+            triggerOpenMergeRequestOnPush: "never",
+            triggerOnNoteRequest: true,
+            noteRegex: "Jenkins please retry a build",
+            skipWorkInProgressMergeRequest: true,
+            ciSkip: true,
+            setBuildDescription: true,
+            addNoteOnMergeRequest: true,
+            addCiMessage: true,
+            addVoteOnMergeRequest: true,
+            acceptMergeRequestOnSuccess: false,
+            branchFilterType: "All",
+            includeBranchesSpec: "",
+            excludeBranchesSpec: "",
+            cancelPendingBuildsOnUpdate: false,
+            secretToken: "ebbde63a2d1ac3a026add7b4d01baae5")
+    }
+    environment {
+    	pipelineType				= 'ci'
+    	gitlabPipelineCredentialId	= 'devopsCredentials'
+    	gitlabPipelineRepoSshUrl	= 'git@YOUR-GITLAB-HOST.com:YOUR-USERNAME/YOUR-PROJECT.git'
+    }
+    stages {
+        stage ('init-pipeline') {
+            steps {
+				// init parameter
+				script {
+                    sh "git checkout origin/develop"
+
+					utils = load("$env.WORKSPACE/jenkins/utils.groovy")
+
+					// load pipeline parameters
+					config = readYaml file: "$env.WORKSPACE/jenkins/parameters.yml"
+
+					// debug
+					//println "${config}"
+
+                    // cleanup workspace
+                    /* clean up our workspace */
+                    deleteDir()
+
+                    /* clean up tmp directory */
+                    dir("${workspace}@tmp") {
+                        deleteDir()
+                    }
+
+                    /* clean up script directory */
+                    dir("${workspace}@script") {
+                        deleteDir()
+                    }
+				}
+            }
+        }
+
+
+        stage('manual') {
+            when { not { triggeredBy 'gitlab' } }
+            steps {
+                // user input
+                script {
+					timeout(time: 60, unit: 'SECONDS') { // timeout waiting for input after 60 minutes
+						def USER_INPUT = input message: 'Please choose the branch / tag to build', ok: 'Build',
+										parameters: [
+											choice(name: 'ACTION_TYPE', choices: "PUSH\nTAG_PUSH", description: 'Git action?') ,
+											choice( name: 'BRANCH_NAME',
+														choices: gitBranchChoiceProvider(config.general.gitlabSourceRepoSshUrl, config.general.gitlabCredentialId),
+														description: 'Branch to build?' ),
+											choice( name: 'TAG_NAME',
+														choices: gitTagChoiceProvider(config.general.gitlabSourceRepoSshUrl, config.general.gitlabCredentialId),
+														description: 'Tag to build?' )
+										]
+
+						gitlabSourceRepoSshUrl = config.general.gitlabSourceRepoSshUrl
+						gitlabActionType = USER_INPUT.ACTION_TYPE
+
+						if(gitlabActionType.equals('TAG_PUSH')) {
+							gitlabBranch = USER_INPUT.TAG_NAME
+						}
+						else {
+							gitlabBranch = USER_INPUT.BRANCH_NAME
+						}
+					}
+
+                	// set build user id
+                    wrap([$class: 'BuildUser']) {
+                        gitlabUserName = BUILD_USER_ID
+                    }
+                }
+            }
+        }
+
+
+
+
+        stage('init') {
+            steps {
+                updateGitlabCommitStatus name: 'init', state: 'running'
+                echo "Branch: ${gitlabBranch}"
+                echo "GitUrl:  ${config.general.gitlabSourceRepoSshUrl}"
+                echo "GitAction: ${gitlabActionType}"
+
+                // git checkout
+                git branch: "$gitlabBranch", url: "$config.general.gitlabSourceRepoSshUrl", credentialsId: "$config.general.gitlabCredentialId"
+
+				// init parameter
+				script {
+					config.general.backupPathBeforeDeployment = env.BUILD_TIMESTAMP  + "_backup"
+
+					// create artifact folder
+					createFolder(config.general.artifactBuildPath)
+				}
+            }
+			post {
+                failure {
+                    updateGitlabCommitStatus name: 'init', state: 'failed'
+                }
+                success {
+                    updateGitlabCommitStatus name: 'init', state: 'success'
+                }
+            }
+        }
+
+
+        stage('build') {
+			when {
+				allOf {
+					expression { gitlabActionType != 'TAG_PUSH'}
+				}
+			}
+            steps {
+                updateGitlabCommitStatus name: 'build', state: 'running'
+
+				script {
+					utils.buildStage()
+				}
+            }
+            post {
+                failure {
+                    updateGitlabCommitStatus name: 'build', state: 'failed'
+                }
+                success {
+                    updateGitlabCommitStatus name: 'build', state: 'success'
+                }
+            }
+        }
+
+
+
+        stage('test: codestyle-check') {
+			when {
+				allOf {
+					expression { gitlabActionType != 'TAG_PUSH'}
+				}
+			}
+            steps {
+                updateGitlabCommitStatus name: 'test: codestyle-check', state: 'running'
+
+                // execute testing
+                sh "make app-codestyle"
+            }
+            post {
+                failure {
+                    updateGitlabCommitStatus name: 'test: codestyle-check', state: 'failed'
+                }
+                success {
+                    updateGitlabCommitStatus name: 'test: codestyle-check', state: 'success'
+                }
+            }
+        }
+
+
+        stage('test: unit') {
+			when {
+				allOf {
+					expression { gitlabActionType != 'TAG_PUSH'}
+				}
+			}
+            steps {
+                updateGitlabCommitStatus name: 'test: unit', state: 'running'
+
+                // execute testing
+                //sh "make app-unittest"
+            }
+            post {
+                failure {
+                    updateGitlabCommitStatus name: 'test: unit', state: 'failed'
+                }
+                success {
+                    updateGitlabCommitStatus name: 'test: unit', state: 'success'
+                }
+            }
+        }
+
+
+
+        stage('test: functional') {
+			when {
+				allOf {
+					expression { gitlabActionType != 'TAG_PUSH'}
+				}
+			}
+            steps {
+                updateGitlabCommitStatus name: 'test: functional', state: 'running'
+
+                // execute testing
+                //sh "make app-functionaltest"
+            }
+            post {
+                failure {
+                    updateGitlabCommitStatus name: 'test: functional', state: 'failed'
+                }
+                success {
+                    updateGitlabCommitStatus name: 'test: functional', state: 'success'
+                }
+            }
+        }
+
+
+        stage('test and deploy') {
+            parallel {
+                stage('deploy: qat') {
+                    when {
+                        allOf {
+                            expression { gitlabBranch == 'develop'}
+                            expression { gitlabActionType == 'PUSH'}
+                        }
+                    }
+                    environment {
+                        deploymentTarget = 'qat'
+                    }
+                    stages {
+						 stage('pre-deployment') {
+							steps {
+								updateGitlabCommitStatus name: 'deploy: dev-pre-deployment', state: 'running'
+
+								script {
+									utils.preDeploymentStage2RancherKubernetes(env.deploymentTarget, env.pipelineType)
+								}
+							}
+							post {
+								failure {
+									updateGitlabCommitStatus name: 'deploy: dev-pre-deployment', state: 'failed'
+								}
+								success {
+									updateGitlabCommitStatus name: 'deploy: dev-pre-deployment', state: 'success'
+								}
+							}
+						}
+
+						stage('deploy') {
+							steps {
+								updateGitlabCommitStatus name: 'deploy: dev-deploy', state: 'running'
+								script {
+									utils.deploymentStage2RancherKubernetes(env.deploymentTarget)
+								}
+							}
+							post {
+								failure {
+									updateGitlabCommitStatus name: 'deploy: dev-deploy', state: 'failed'
+								}
+								success {
+									updateGitlabCommitStatus name: 'deploy: dev-deploy', state: 'success'
+								}
+							}
+						}
+
+						stage('post-deployment') {
+							steps {
+								updateGitlabCommitStatus name: 'deploy: dev-post-deployment', state: 'running'
+
+								script {
+									utils.postDeploymentStage2RancherKubernetes(env.deploymentTarget)
+								}
+							}
+							post {
+								failure {
+									updateGitlabCommitStatus name: 'deploy: dev-post-deployment', state: 'failed'
+
+									script {
+										utils.rollbackDeploymentFailedByPostDeploymentStage2RancherKubernetes(env.deploymentTarget)
+									}
+								}
+								success {
+									updateGitlabCommitStatus name: 'deploy: dev-post-deployment', state: 'success'
+								}
+							}
+						}
+                    }
+					post {
+						failure {
+							script {
+								utils.rollbackDeploymentFailedByCompleteDeployment2RancherKubernetes(env.deploymentTarget)
+							}
+						}
+						success {
+							script {
+								utils.completeDeploymentSuccess2RancherKubernetes(env.deploymentTarget)
+							}
+
+							// send notify to telegram
+							script {
+								env.successMsg = "Artifact: ${config.artifact.name} \n Deploy-Environment:  ${env.deploymentTarget}"
+							}
+						}
+					}
+                }
+
+
+                stage('deploy: uat') {
+                    when {
+                        allOf {
+							expression { gitlabBranch =~ /rc.*/}
+							expression { gitlabActionType == 'PUSH'}
+                        }
+                    }
+                    environment {
+                        deploymentTarget = 'uat'
+                    }
+                    stages {
+						 stage('pre-deployment') {
+							steps {
+								updateGitlabCommitStatus name: 'deploy: uat-pre-deployment', state: 'running'
+
+								script {
+								    config.artifact.classifier = 'rc'
+									utils.preDeploymentStage2RancherKubernetes(env.deploymentTarget, env.pipelineType)
+								}
+							}
+							post {
+								failure {
+									updateGitlabCommitStatus name: 'deploy: uat-pre-deployment', state: 'failed'
+								}
+								success {
+									updateGitlabCommitStatus name: 'deploy: uat-pre-deployment', state: 'success'
+								}
+							}
+						}
+
+						stage('deploy') {
+							steps {
+								updateGitlabCommitStatus name: 'deploy: uat-deploy', state: 'running'
+								script {
+									utils.deploymentStage2RancherKubernetes(env.deploymentTarget)
+								}
+							}
+							post {
+								failure {
+									updateGitlabCommitStatus name: 'deploy: uat-deploy', state: 'failed'
+								}
+								success {
+									updateGitlabCommitStatus name: 'deploy: uat-deploy', state: 'success'
+								}
+							}
+						}
+
+						stage('post-deployment') {
+							steps {
+								updateGitlabCommitStatus name: 'deploy: uat-post-deployment', state: 'running'
+
+								script {
+									utils.postDeploymentStage2RancherKubernetes(env.deploymentTarget)
+								}
+							}
+							post {
+								failure {
+									updateGitlabCommitStatus name: 'deploy: uat-post-deployment', state: 'failed'
+
+									script {
+										utils.rollbackDeploymentFailedByPostDeploymentStage2RancherKubernetes(env.deploymentTarget)
+									}
+								}
+								success {
+									updateGitlabCommitStatus name: 'deploy: uat-post-deployment', state: 'success'
+								}
+							}
+						}
+                    }
+					post {
+						failure {
+							script {
+								utils.rollbackDeploymentFailedByCompleteDeployment2RancherKubernetes(env.deploymentTarget)
+							}
+						}
+						success {
+							script {
+								utils.completeDeploymentSuccess2RancherKubernetes(env.deploymentTarget)
+							}
+
+							// send notify to telegram
+							script {
+								env.successMsg = "Artifact: ${config.artifact.name} \n Deploy-Environment:  ${env.deploymentTarget}"
+							}
+						}
+					}
+                }
+
+
+                stage('create: release-artifact') {
+                    when {
+                        allOf {
+                            expression { gitlabBranch =~ /refs\/tags\/v.*/}
+                            expression { gitlabActionType == 'TAG_PUSH'}
+                        }
+                    }
+                    environment {
+                        deploymentTarget    = 'prod'
+                    }
+                    steps {
+                        updateGitlabCommitStatus name: 'create: release-artifact', state: 'running'
+
+						script {
+						    config.artifact.classifier = 'release'
+							utils.createReleaseArtifactStage(env.deploymentTarget, true)
+						}
+
+                    }
+                    post {
+                        failure {
+                            updateGitlabCommitStatus name: 'create: release-artifact', state: 'failed'
+                        }
+                        success {
+                            updateGitlabCommitStatus name: 'create: release-artifact', state: 'success'
+
+							// send notify to telegram
+							script {
+								env.successMsg = "Release-Artifact: ${config.artifact.name} \n Notice: A release artifact is prepared for prod deployment."
+							}
+                        }
+                    }
+                }
+            }
+        }
+    }
+    post {
+        /*
+        * These steps will run at the end of the pipeline based on the condition.
+        * Post conditions run in order regardless of their place in the pipeline
+        * 1. always - always run
+        * 2. changed - run if something changed from the last run
+        * 3. aborted, success, unstable or failure - depending on the status
+        */
+        always {
+            sh 'make docker-images-destroy'
+        }
+        success {
+        	// send notify to telegram
+			script {
+				withCredentials([usernamePassword(credentialsId: config.notification.telegramCredentialId, usernameVariable: 'TELEGRAM_USERNAME', passwordVariable: 'TELEGRAM_TOKEN')]){
+					notify.telegram(env.TELEGRAM_TOKEN, config.notification.telegramTeamChatId,
+									"Pipeline: ${env.JOB_NAME} \n Branch: ${gitlabBranch} \n Build-Nr: ${env.BUILD_ID} \n Build-User: ${gitlabUserName} \n ${env.successMsg}")
+				}
+			}
+        }
+        failure {
+            script {
+                withCredentials([usernamePassword(credentialsId: config.notification.telegramCredentialId, usernameVariable: 'TELEGRAM_USERNAME', passwordVariable: 'TELEGRAM_TOKEN')]){
+                    notify.telegram(env.TELEGRAM_TOKEN, config.notification.telegramDevOpsChatId,
+                                        "Pipeline: ${env.JOB_NAME} \n Branch: ${gitlabBranch} \n Build-Nr: ${env.BUILD_ID} \n Build-User: ${gitlabUserName} \n Message: Jenkins pipeline failed.")
+                }
+            }
+
+            // notify users when the Pipeline fails
+            //mail to: 'devops.bgbgb@portsol19.de',
+            //    subject: "Failed Pipeline: ${currentBuild.fullDisplayName}",
+            //    body: "Something is wrong with ${env.BUILD_URL}"
+        }
+    }
+}
+

@@ -1,0 +1,7 @@
+version: '3.7'
+
+services:
+  nodejs-service:
+    build:
+      target: PROD
+    restart: "no"

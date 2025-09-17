@@ -1,0 +1,5 @@
+MAILTO=''
+SHELL='/bin/bash'
+
+#*/1    *       *       *       *       www-data TYPO3_CONTEXT=Development/Tai /usr/local/bin/php -v > /tmp/test.txt >>/tmp/typo3-cron.log 2>>/tmp/typo3-cron-error.log
+

@@ -1,0 +1,205 @@
+general:
+  devopsCredentialId: 'devopsCredentials'
+  nexusRepoCredentialId: 'nexusRepoCredential'
+  nexusRepoUrl: 'https://your-nexus-repo.com/'
+  gitlabSourceRepoSshUrl: 'git@YOUR-GITLAB-HOST.com:YOUR-USERNAME/YOUR-PROJECT.git'
+  gitlabCredentialId: 'devopsCredentials'
+
+  # global deploy parameter of your app for every deployment enviroment
+  artifactBuildPath: './dist'
+  dockerPath: './docker'
+  sourcePath: './project-data/app/build'
+  dbDumpFilePath: './project-data/db'
+  tmpPath: './tmp'
+  # this parameter is set by jenkins
+  backupPathBeforeDeployment: ''
+
+# project specific data
+application:
+  name: 'YOUR-APP-NAME'
+  group: 'symfony'
+
+# project specific data
+notification:
+  telegramCredentialId: 'telegram-access-token'
+  telegramDevOpsChatId: 'YOUR-TELEGRAM-DEV-CHAT-ID'
+  telegramTeamChatId: 'YOUR-TELEGRAM-TEAM-CHAT-ID'
+
+# project specific data
+artifact:
+  # this parameter is set by jenkins
+  name: ''
+  # this parameter is set by jenkins
+  pathWithNameExtension: ''
+  # this parameter is set by jenkins
+  nameExtension: ''
+  # this parameter is set by jenkins
+  version: ''
+  # this parameter is set by jenkins
+  classifier: ''
+
+  fileExtension: 'zip'
+  repoName: 'maven-releases'
+
+  # project specific data
+  files2Delete:
+    - Makefile
+    - .gitignore
+    - README.md
+#    - .env
+#    - .env.local.dist
+#    - phpunit.xml.dist
+#    - .php_cs.dist
+
+# project specific data
+qat:
+  database:
+    host: ''
+    credentialId: ''
+    dbNameMap:
+      apidb:
+        fileName: ''
+        #ignoreTables:
+        #  - table1
+        #  - table2
+  appConfigurations:
+    #mhknet-mssqlapi-parameter.qat: './project-data/app/.env'
+  appConfigurationsArtifact:
+    #- .env
+  deployServer:
+    host: ''
+    port: ''
+    deployUser: ''
+    webspaceUser: 'www-data'
+    webspaceGroup: 'www-data'
+    serverPath: '/var/www/html/releases'
+    serverFailPath: '/var/www/html/releases-failed'
+    applicationDomain: 'qat.YOUR-DOMAIN.com'
+    phpExec: 'php'
+    phpFpmSocketPath: ''
+    numberOfKeepingOldReleases: '5'
+
+    # rancher2
+    rancherApiUrl: 'https://your-rancher.com'
+    # rancher kubectl config get-contexts
+    rancherClusterContext: 'mac-rk-cluster'
+    # rancher clusters
+    rancherClusterId: 'local'
+    # rancher projects
+    rancherProjectId: 'p-p9brl'
+    rancherCredentialId: 'rancher02Credential'
+    kubNamespace: 'YOUR-NAMESPACE'
+    kubDeploymentName: 'YOUR-DEPLOYMENT-NAME'
+
+
+
+
+# project specific data
+uat:
+  database:
+    host: ''
+    credentialId: ''
+    dbNameMap:
+      apidb:
+        fileName: 'apidb.sql'
+        #ignoreTables:
+        #  - table1
+        #  - table2
+    appConfigurations:
+      YOUR-APP-parameter.uat: './project-data/app/.env'
+    appConfigurationsArtifact:
+      - .env
+    deployServer:
+      host: ''
+      port: ''
+      deployUser: ''
+      webspaceUser: 'www-data'
+      webspaceGroup: 'www-data'
+      serverPath: '/var/www/html/releases'
+      serverFailPath: '/var/www/html/releases-failed'
+      applicationDomain: 'uat.YOUR-DOMAIN.com'
+      phpExec: 'php'
+      phpFpmSocketPath: ''
+      numberOfKeepingOldReleases: '5'
+
+      # rancher2
+      rancherApiUrl: 'https://your-rancher.com'
+      # rancher kubectl config get-contexts
+      rancherClusterContext: 'mac-rk-cluster'
+      # rancher clusters
+      rancherClusterId: 'local'
+      # rancher projects
+      rancherProjectId: 'p-p9brl'
+      rancherCredentialId: 'rancher02Credential'
+      kubNamespace: ''
+      kubDeploymentName: ''
+
+
+# project specific data
+prod:
+  database:
+    host: ''
+    credentialId: ''
+    dbNameMap:
+      apidb:
+        fileName: 'apidb.sql'
+        #ignoreTables:
+        #  - table1
+        #  - table2
+  appConfigurations:
+    YOUR-APP-parameter.prod: './project-data/app/.env'
+  appConfigurationsArtifact:
+    - .env
+  deployServer:
+    host: ''
+    port: ''
+    credentialId: ''
+    deployUser: ''
+    webspaceUser: ''
+    webspaceGroup: ''
+    serverPath: '/var/www/YOUR-DOMAIN/releases'
+    serverFailPath: '/var/www/YOUR-DOMAIN/releases-failed'
+    applicationDomain: 'YOUR-DOMAIN.com'
+    phpExec: ''
+    phpFpmSocketPath: ''
+    numberOfKeepingOldReleases: '5'
+
+
+dfb:
+  deployBaseUrl: 'YOUR-RANCHER-HOST.com'
+  # old name: dockerFilePath
+  dockerWebFilePath: './docker/apache-php'
+  # old name: artifactBuildPath
+  dockerWebArtifactBuildPath: './docker/apache-php/dist'
+
+  dockerDbFilePath: './docker/mariadb'
+  # old name: artifactDbBuildPath
+  dockerDbArtifactDbBuildPath: './docker/mariadb/dist'
+  #sourcePathDb: './project-data/db' # siehe dbDumpFilePath
+
+  dockerEnvFilePath: './docker/.env'
+
+  kubernetesPath: './kubernetes'
+  # old name: artifactKubernetesBuildPath
+  kubernetesArtifactBuildPath: './kubernetes/dist'
+
+
+  nexusDockerRepoUrl: 'https://your-docker-repo.com'
+  nexusDockerRepoRegistry: 'YOUR-DOCKER-REPO.com/YOUR-ORG'
+
+  # rancher2
+  rancherApiUrl: 'https://your-rancher.com'
+  # rancher kubectl config get-contexts
+  rancherClusterContext: 'mac-rk-cluster'
+  # rancher clusters
+  rancherClusterId: 'local'
+  # rancher projects
+  rancherProjectId: ''
+  rancherCredentialId: 'rancher02Credential'
+  rancherSSLCertificatName: ''
+  kubNamespace: ''
+  kubDeploymentName: ''
+
+
+
+

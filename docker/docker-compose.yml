@@ -1,0 +1,21 @@
+version: '3.7'
+
+services:
+  nodejs-service:
+    build:
+      context: ./nodejs
+      target: PROD
+      args:
+        - DOCKER_REPO_URL=${PRIVATE_DOCKER_REPO_URL}
+        - DOCKERIMAGE=${NODEJS_DOCKERIMAGE}
+    env_file:
+      - .env
+    environment:
+      APP_DIR: ${NODEJS_APP_PATH}
+      USER_UID: ${USER_UID}
+      USER_GID: ${USER_GID}
+    volumes:
+      - ${PROJECT_SRC}:${NODEJS_APP_PATH}:cached
+    working_dir: ${NODEJS_APP_PATH}
+    restart: "no" #"on-failure" #always
+

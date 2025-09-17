@@ -1,0 +1,20 @@
+version: '3.7'
+
+services:
+  web-service:
+    volumes:
+      - web-appdata:${APACHE_APP_PATH}
+
+  nodejs-service:
+    volumes:
+      - nodejs-appdata:${NODEJS_APP_PATH}
+
+volumes:
+  web-appdata:
+    external:
+      name: "${MAGICSYNC_CONTAINERNAME}-web"
+  nodejs-appdata:
+    external:
+      name: "${MAGICSYNC_CONTAINERNAME}-nodejs"
+
+
