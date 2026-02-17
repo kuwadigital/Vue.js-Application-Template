@@ -11,6 +11,9 @@
       },
       {
         "title": "Angebot"
+      },
+      {
+        "title": "Zusammenfassung"
       }
     ]
   },
@@ -75,7 +78,8 @@
       "input2": "Model",
       "input3": "Motor",
       "input4": "Erstzulassung des Fahrzeugs",
-      "input5": "Erstzulassung auf dem Halter"
+      "input5": "Erstzulassung auf dem Halter",
+      "input6": "HSN / TSN Nr."
     },
     "secondSection": {
       "title": "Ihr Fahrzeug",
@@ -178,14 +182,16 @@
           "15000 km",
           "über 15.000 km"
         ],
-        "tooltip": "tooltip text"
+        "tooltip": "tooltip text",
+        "storeKey": "tariffMileage"
       },
       {
         "component": "toggle",
         "label": "Tarif",
         "left": "Basic",
         "tooltip": "tooltip text",
-        "right": "Classic"
+        "right": "Classic",
+        "storeKey": "tariffLevel"
       },
       {
         "component": "slider",
@@ -195,39 +201,45 @@
           "Teilkasko",
           "Kein kasko"
         ],
-        "tooltip": "tooltip text"
+        "tooltip": "tooltip text",
+        "storeKey": "insuranceLevel"
       },
       {
         "component": "checkbox",
         "header": "KFZ-Unfallversicherung",
         "tooltip": "this is tooltip",
-        "label": "$45,00"
+        "label": "$45,00",
+        "storeKey": "accidentInsurance"
       },
       {
         "component": "toggle",
         "label": "Werkstattbindung",
         "left": "Nein",
         "tooltip": "tooltip text",
-        "right": "Ja"
+        "right": "Ja",
+        "storeKey": "workshopBinding"
       },
       {
         "component": "checkbox",
         "header": "Fahrerschutz",
         "tooltip": "this is tooltip",
-        "label": "$21,00"
+        "label": "$21,00",
+        "storeKey": "driverProtection"
       },
       {
         "component": "toggle",
         "label": "Kasko Plus",
         "left": "Nein",
         "tooltip": "tooltip text",
-        "right": "Ja"
+        "right": "Ja",
+        "storeKey": "kaskoPlus"
       },
       {
         "component": "checkbox",
         "header": "Autoschutzbrief",
         "tooltip": "this is tooltip",
-        "label": "$17,50"
+        "label": "$17,50",
+        "storeKey": "roadAssistance"
       },
       {
         "component": "slider",
@@ -237,7 +249,8 @@
           "1/2 jährlich",
           "1/4 jährlich"
         ],
-        "tooltip": "Tooltip text"
+        "tooltip": "Tooltip text",
+        "storeKey": "paymentFrequency"
       },
       {
         "component": "slider",
@@ -248,7 +261,8 @@
           "$300,00",
           "$500,00"
         ],
-        "tooltip": "Tooltip text"
+        "tooltip": "Tooltip text",
+        "storeKey": "deductible"
       }
     ]
   },

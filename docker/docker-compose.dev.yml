@@ -16,7 +16,7 @@ services:
       APACHE_WWW_DATA_GID: ${USER_GID}
       XDEBUG_ENABLED: ${APACHE_XDEBUG_ENABLED}
     volumes:
-      - ${PROJECT_SRC}/build:${APACHE_APP_PATH}:cached
+      - ${PROJECT_SRC}/dist:${APACHE_APP_PATH}:cached
     depends_on:
       - ${NODEJS_SERVICE}
     ports:
@@ -29,4 +29,4 @@ services:
       target: DEV
     container_name: ${NODEJS_CONTAINERNAME}
     ports:
-      - "${NODEJS_HTTP_PORT_EXPOSE}:8080"
+      - "${NODEJS_HTTP_PORT_EXPOSE}:5173"
