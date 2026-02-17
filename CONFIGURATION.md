@@ -1,125 +1,81 @@
-# Guide de Configuration - Template Vue.js
+# Configuration Guide
 
-## Vue d'ensemble
+This project is a generic template. All environment-specific values use placeholders that must be replaced before deployment.
 
-Ce projet a été généricisé pour être utilisé comme template par tout développeur. Toutes les références spécifiques à des entreprises, utilisateurs ou projets particuliers ont été remplacées par des placeholders que vous devez personnaliser.
+## Quick Setup
 
-## Variables à personnaliser
+1. **Clone the repository**
+2. **Replace all `YOUR-*` placeholders** using search-and-replace
+3. **Configure Docker environment**
+4. **Start the application**
 
-### 1. Informations du projet
+## Placeholders Reference
 
-**Dans `project-data/app/package.json` :**
-- `"name": "your-app-name"` → remplacer par le nom de votre application
+### Application
 
-**Dans `docker/.env` :**
-- `COMPOSE_PROJECT_NAME=YOUR-APP-NAME` → nom de votre projet Docker
-- `PRIVATE_DOCKER_REPO_URL=YOUR-DOCKER-REPO.com` → votre registre Docker privé
-- `APACHE_CONTAINERNAME=web-YOUR-APP-NAME` → nom du conteneur Apache
-- `NODEJS_CONTAINERNAME=nodejs-YOUR-APP-NAME` → nom du conteneur Node.js
-- `MAGICSYNC_CONTAINERNAME=magicsync-YOUR-APP-NAME` → nom du conteneur MagicSync
+| Placeholder | File(s) | Description |
+|---|---|---|
+| `your-app-name` | `project-data/app/package.json` | NPM package name |
+| `Your App Name` | `project-data/app/index.html` | Browser tab title |
 
-### 2. Configuration Git et GitLab
+### Docker
 
-**Dans `.git/config` :**
-- `url = https://YOUR-GITLAB-HOST.com/YOUR-USERNAME/YOUR-PROJECT.git`
+| Placeholder | File(s) | Description |
+|---|---|---|
+| `YOUR-APP-NAME` | `docker/.env` | Docker Compose project name |
+| `YOUR-DOCKER-REPO.com` | `docker/.env` | Private Docker registry URL |
 
-**Dans `jenkins/parameters.yml` :**
-- `gitlabSourceRepoSshUrl: 'git@YOUR-GITLAB-HOST.com:YOUR-USERNAME/YOUR-PROJECT.git'`
+### UI Branding
 
-**Dans `jenkins/ci-pipeline.jenkinsfile` :**
-- `gitlabPipelineRepoSshUrl = 'git@YOUR-GITLAB-HOST.com:YOUR-USERNAME/YOUR-PROJECT.git'`
+| Placeholder | File | Description |
+|---|---|---|
+| `YOUR COMPANY NAME` | `src/components/layout/AppHeader.vue` | Company name in header |
+| `Your Company Description` | `src/components/layout/AppHeader.vue` | Company tagline |
+| `Your Slogan Here.` | `src/components/layout/AppHeader.vue` | Company slogan |
+| `YOUR-LOGO` | `src/components/layout/AppHeader.vue` | Logo image (replace placeholder URL) |
 
-### 3. Configuration Jenkins et DevOps
+### CI/CD (Jenkins)
 
-**Dans `jenkins/parameters.yml` :**
+| Placeholder | File | Description |
+|---|---|---|
+| `YOUR-GITLAB-HOST.com` | `jenkins/parameters.yml` | GitLab server hostname |
+| `YOUR-USERNAME` | `jenkins/parameters.yml` | GitLab username |
+| `YOUR-PROJECT` | `jenkins/parameters.yml` | GitLab project name |
+| `YOUR-DOMAIN.com` | `jenkins/parameters.yml` | Production domain |
+| `YOUR-TELEGRAM-*-CHAT-ID` | `jenkins/parameters.yml` | Telegram notification chat IDs |
+| `YOUR-RANCHER-HOST.com` | `jenkins/parameters.yml` | Rancher server hostname |
+| `YOUR-DOCKER-REPO.com` | `jenkins/parameters.yml` | Docker registry URL |
+| `YOUR-ORG` | `jenkins/parameters.yml` | Docker registry organization |
+| `YOUR-NAMESPACE` | `jenkins/parameters.yml` | Kubernetes namespace |
+| `YOUR-DEPLOYMENT-NAME` | `jenkins/parameters.yml` | Kubernetes deployment name |
 
-**Général :**
-- `nexusRepoUrl: 'https://your-nexus-repo.com/'` → votre serveur Nexus
-- `name: 'YOUR-APP-NAME'` → nom de votre application
+### Local Development
 
-**Notifications :**
-- `telegramDevOpsChatId: 'YOUR-TELEGRAM-DEV-CHAT-ID'` → ID du chat Telegram DevOps
-- `telegramTeamChatId: 'YOUR-TELEGRAM-TEAM-CHAT-ID'` → ID du chat Telegram équipe
+| Placeholder | File | Description |
+|---|---|---|
+| `YOUR-APP-NAME.local` | `/etc/hosts` | Local hostname for Docker dev |
+| `YOUR-REPO-URL.com` | `README.md` | Git repository URL |
 
-**Domaines et serveurs :**
-- `applicationDomain: 'qat.YOUR-DOMAIN.com'` → domaine QAT
-- `applicationDomain: 'uat.YOUR-DOMAIN.com'` → domaine UAT
-- `applicationDomain: 'YOUR-DOMAIN.com'` → domaine production
-- `serverPath: '/var/www/YOUR-DOMAIN/releases'` → chemin serveur
-- `serverFailPath: '/var/www/YOUR-DOMAIN/releases-failed'` → chemin backup
+## Bulk Replacement
 
-**Infrastructure :**
-- `rancherApiUrl: 'https://your-rancher.com'` → URL de votre serveur Rancher
-- `deployBaseUrl: 'YOUR-RANCHER-HOST.com'` → domaine de base pour déploiement
-- `nexusDockerRepoUrl: 'https://your-docker-repo.com'` → registre Docker Nexus
-- `nexusDockerRepoRegistry: 'YOUR-DOCKER-REPO.com/YOUR-ORG'` → registre avec organisation
+To replace all occurrences of a placeholder at once:
 
-**Kubernetes :**
-- `kubNamespace: 'YOUR-NAMESPACE'` → namespace Kubernetes
-- `kubDeploymentName: 'YOUR-DEPLOYMENT-NAME'` → nom du déploiement
-- `YOUR-APP-parameter.uat: './project-data/app/.env'` → configuration UAT
-- `YOUR-APP-parameter.prod: './project-data/app/.env'` → configuration production
+```bash
+# Example: Replace YOUR-APP-NAME with my-insurance-app
+find . -type f \( -name "*.yml" -o -name "*.md" -o -name "*.vue" \
+  -o -name "*.json" -o -name "*.ts" -o -name ".env*" \) \
+  | xargs sed -i 's/YOUR-APP-NAME/my-insurance-app/g'
+```
 
-### 4. Interface utilisateur
+## Environment Files
 
-**Dans `project-data/app/src/components/Header.vue` :**
-- `src="https://via.placeholder.com/100x100/007bff/ffffff?text=YOUR-LOGO"` → remplacer par votre logo
-- `<label>YOUR COMPANY NAME</label>` → nom de votre entreprise
-- `<span>Your Company Description</span>` → description de votre entreprise
-- `<span>Your Slogan Here.</span>` → votre slogan
+| File | Purpose |
+|---|---|
+| `docker/.env` | Default Docker environment variables |
+| `docker/.env.local` | Local overrides (not committed) |
+| `docker/.env.local.dist` | Template for `.env.local` |
 
-### 5. Configuration locale
-
-**Dans `README.md` :**
-- `127.0.0.1  YOUR-APP-NAME.local` → nom local de votre application
-- `"YOUR-REPO-URL.com"` → URL de votre dépôt
-- `"YOUR-APP-NAME-DFB-CI-Pipeline"` → nom de votre pipeline Jenkins
-
-## Instructions de démarrage
-
-1. **Cloner le projet :**
-   ```bash
-   git clone https://YOUR-GITLAB-HOST.com/YOUR-USERNAME/YOUR-PROJECT.git
-   cd YOUR-PROJECT
-   ```
-
-2. **Personnaliser toutes les variables :**
-   - Utilisez un éditeur de texte pour remplacer toutes les occurrences de `YOUR-*` par vos valeurs
-   - Ou utilisez une commande de remplacement global :
-   ```bash
-   find . -type f -name "*.yml" -o -name "*.md" -o -name "*.vue" -o -name "*.json" -o -name "*.env*" | xargs sed -i 's/YOUR-APP-NAME/mon-app/g'
-   ```
-
-3. **Configurer l'environnement Docker :**
-   ```bash
-   cp docker/.env.local.dist docker/.env.local
-   # Éditer docker/.env.local avec vos paramètres spécifiques
-   ```
-
-4. **Ajouter le hostname local :**
-   ```bash
-   echo "127.0.0.1  mon-app.local" | sudo tee -a /etc/hosts
-   ```
-
-5. **Démarrer l'application :**
-   ```bash
-   make app-build-start
-   ```
-
-## Auteur
+## Author
 
 **Vermont Nandjou**
 Email: kuwadigital2020@gmail.com
-
-## Notes importantes
-
-- Ce template a été nettoyé de toutes les références spécifiques à des entreprises tierces
-- Toutes les URLs ont été remplacées par des placeholders explicites
-- Les informations sensibles ont été supprimées
-- Le projet est maintenant totalement générique et réutilisable
-
-## Commandes utiles
-
-- `make help` : afficher toutes les commandes disponibles
-- `make app-restart` : redémarrer l'application
-- `docker ps` : voir les conteneurs en cours d'exécution

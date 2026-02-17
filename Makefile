@@ -1,4 +1,4 @@
-# Makefile for "mhknet" project
+# Makefile for Vue.js Application Template
 SHELL := /bin/bash
 
 OS=$(shell uname)
@@ -110,8 +110,6 @@ help:
 #### HELPER FUNCTION
 #####################
 create-init-folder:
-	@if [ ! -d  "$(HOME)/.composer" ]; then mkdir $(HOME)/.composer; fi
-	@if [ ! -d  "$(HOME)/.yarn" ]; then mkdir $(HOME)/.yarn; fi
 	@if [ ! -d  "$(HOME)/.npm" ]; then mkdir $(HOME)/.npm; fi
 	@if [ ! -d  "$(HOME)/.ssh" ]; then mkdir $(HOME)/.ssh; fi
 
@@ -163,7 +161,7 @@ app-restart: app-stop app-start
 
 
 app-logs:
-#	@tail -f ${PROJECT_SRC}/var/log/dev.log
+	@docker-compose ${DOCKER_COMPOSE_FILES} logs -f ${NODEJS_SERVICE}
 
 
 app-db-import: app-db-import-mysql
@@ -217,16 +215,17 @@ app-db-export-mysql: app-db-available-mysql
 
 app-component-init:
 	@echo "APP COMPONENT INITIALIZING ..."
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${NODEJS_SERVICE} npm install
 
 
 app-component-clean:
 	@echo "APP COMPONENT CLEANING ..."
 	@FILES=( \
-		"${PROJECT_SRC}/build/*" \
+		"${PROJECT_SRC}/dist" \
 		"${PROJECT_SRC}/node_modules" \
 		); \
 	for file in "$${FILES[@]}" ; do \
-		echo "Deleting file: $$file" ; \
+		echo "Deleting: $$file" ; \
 		rm -rf $$file; \
 	done
 	@echo
@@ -235,7 +234,7 @@ app-component-clean:
 
 app-component-update:
 	@echo "APP COMPONENT UPDATING ..."
-#	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${APACHE_SERVICE} composer update --no-scripts
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${NODEJS_SERVICE} npm update
 	@echo
 	@echo
 
@@ -244,7 +243,8 @@ app-component-recreate: app-component-clean app-component-init
 
 
 app-assets-init:
-#	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${APACHE_SERVICE} ${APACHE_APP_PATH}/bin/console assets:install
+	@echo "BUILDING ASSETS ..."
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${NODEJS_SERVICE} npm run build
 	@echo
 	@echo
 
@@ -259,7 +259,7 @@ app-clear-cache:
 
 
 app-cli:
-	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u $(USER_UID) ${NODEJS_SERVICE} yarn ${param}
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u $(USER_UID) ${NODEJS_SERVICE} npm ${param}
 	@echo
 	@echo
 
@@ -271,16 +271,22 @@ app-shell:
 
 
 app-codestyle:
+	@echo "RUNNING LINTER ..."
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${NODEJS_SERVICE} npm run lint
 	@echo
 	@echo
 
 
 app-unittest:
+	@echo "RUNNING UNIT TESTS ..."
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${NODEJS_SERVICE} npm run test:run
 	@echo
 	@echo
 
 
 app-functionaltest:
+	@echo "RUNNING TYPE CHECK ..."
+	@docker-compose ${DOCKER_COMPOSE_FILES} exec -u ${USER_UID} -T ${NODEJS_SERVICE} npm run type-check
 	@echo
 	@echo
 

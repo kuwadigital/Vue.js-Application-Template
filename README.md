@@ -1,158 +1,226 @@
 # Vue.js Application Template
 
-> **Note :** Ce projet est un template générique. Vous devez remplacer toutes les valeurs marquées "YOUR-*" par vos propres informations avant utilisation.
+A production-ready, Vue.js template that serves as both a working application and a comprehensive learning reference for modern Vue.js development.
+
+## Tech Stack
+
+| Technology | Version | Purpose |
+|---|---|---|
+| Vue.js | 3.5.x | Composition API, `<script setup>`, defineModel |
+| TypeScript | 5.7.x | Type safety across the entire codebase |
+| Vite | 7.x | Build tool, dev server with HMR |
+| Pinia | 3.x | State management (3 stores) |
+| ESLint | 9.x | Flat config with Vue + TypeScript rules |
+| Prettier | 3.x | Code formatting |
+| Vitest | 4.x | Unit testing framework |
+| Docker | Node 22 | Containerized development |
+
+## Vue.js Concepts Demonstrated
+
+This template intentionally showcases **every major Vue.js concept** a senior developer should master. Each feature is annotated with comments explaining the concept.
+
+### Reactivity System
+| Concept | Location | Description |
+|---|---|---|
+| `ref()` | `stores/form.ts` | Primitive reactive state |
+| `reactive()` | `stores/form.ts` | Deep reactive objects (form data) |
+| `computed()` | `stores/form.ts` | Cached derived state (progress, stepSummary) |
+| `watch()` | `stores/theme.ts`, `DriverStep.vue` | Side effects on state change |
+| `watchEffect()` | `stores/form.ts` | Auto-tracking reactive dependencies |
+| `storeToRefs()` | `DriverStep.vue`, `TariffStep.vue` | Destructuring store state without losing reactivity |
+
+### Component Patterns
+| Concept | Location | Description |
+|---|---|---|
+| `<script setup>` | All `.vue` files | Compile-time syntactic sugar for Composition API |
+| `defineProps()` | All components | Type-safe prop declarations |
+| `defineModel()` | `InputField`, `ToggleSwitch`, `RadioGroup`, `RangeSlider`, `CheckboxGroup` | Simplified two-way binding (Vue 3.4+) |
+| `defineEmits()` | UI components | Type-safe event declarations |
+| `withDefaults()` | `ToggleSwitch`, `RadioGroup` | Default values for typed props |
+
+### Built-in Components
+| Concept | Location | Description |
+|---|---|---|
+| `<Transition>` | `StepperWizard.vue`, `ThemeToggle.vue` | Enter/leave animations |
+| `<TransitionGroup>` | `NotificationToast.vue` | Animated list rendering |
+| `<KeepAlive>` | `StepperWizard.vue` | Caches form steps to preserve state |
+| `<Teleport>` | `NotificationToast.vue` | Renders outside component tree (into `<body>`) |
+| `<Suspense>` | — | Async component loading with fallback |
+| Dynamic `<component :is>` | `TariffStep.vue` | Runtime component switching |
+
+### State Management (Pinia)
+| Store | File | Purpose |
+|---|---|---|
+| `useFormStore` | `stores/form.ts` | Form data, navigation, validation, persistence, store composition |
+| `useThemeStore` | `stores/theme.ts` | Dark/light mode with OS detection and localStorage |
+| `useNotificationStore` | `stores/notifications.ts` | Toast notifications with auto-dismiss |
+
+### Composables
+| Composable | File | Concepts |
+|---|---|---|
+| `useDevice()` | `composables/useDevice.ts` | Reactive viewport detection, resize listener cleanup |
+| `useFormSchema()` | `composables/useFormSchema.ts` | Async data fetching, loading/error states |
+| `useFormValidation()` | `composables/useFormValidation.ts` | Rule-based validation, reactive error tracking |
+| `useLocalStorage()` | `composables/useLocalStorage.ts` | Reactive localStorage sync with deep watching |
+| `useDebounce()` | `composables/useDebounce.ts` | Watch cleanup pattern, delayed reactivity |
+
+### Custom Directives
+| Directive | File | Description |
+|---|---|---|
+| `v-focus` | `directives/vFocus.ts` | Auto-focuses element on mount |
+| `v-click-outside` | `directives/vClickOutside.ts` | Detects clicks outside element, cleanup lifecycle |
+
+### Advanced Patterns
+| Pattern | Location | Description |
+|---|---|---|
+| Plugin system | `plugins/directives.ts` | `app.use()` plugin with `install()` function |
+| Error Boundary | `ErrorBoundary.vue` | `onErrorCaptured()` for graceful error handling |
+| `provide()` / `inject()` | `App.vue` | Dependency injection across component tree |
+| `markRaw()` | `TariffStep.vue` | Skip reactivity for static component refs |
+| Auto-save | `stores/form.ts` | `watch()` with `{ deep: true }` for localStorage sync |
+| Store composition | `stores/form.ts` | One store using another (notifications from form) |
+
+## Project Structure
+
+```
+src/
+├── main.ts                           # App bootstrap, plugin registration
+├── App.vue                           # Root: ErrorBoundary, Suspense, provide/inject
+├── assets/
+│   └── main.css                      # Design tokens, dark mode, transitions
+├── types/
+│   ├── form.ts                       # Form schema TypeScript interfaces
+│   └── notifications.ts              # Notification system types
+├── composables/                      # Reusable stateful logic
+│   ├── useDevice.ts                  # Viewport detection
+│   ├── useFormSchema.ts              # Schema fetching
+│   ├── useFormValidation.ts          # Validation rules engine
+│   ├── useLocalStorage.ts            # Reactive localStorage
+│   └── useDebounce.ts                # Value debouncing
+├── stores/                           # Pinia state management
+│   ├── form.ts                       # Form data + navigation + persistence
+│   ├── theme.ts                      # Dark/light mode
+│   └── notifications.ts             # Toast notification queue
+├── directives/                       # Custom Vue directives
+│   ├── vFocus.ts                     # Auto-focus on mount
+│   └── vClickOutside.ts             # Click outside detection
+├── plugins/
+│   └── directives.ts                 # Directive registration plugin
+└── components/
+    ├── layout/
+    │   ├── AppHeader.vue             # Header with progress bar
+    │   ├── SocialIcons.vue           # Fixed sidebar (desktop)
+    │   └── NotificationToast.vue     # Teleport + TransitionGroup
+    ├── ui/                           # Reusable UI primitives
+    │   ├── InputField.vue            # defineModel, v-focus, validation
+    │   ├── CheckboxGroup.vue         # defineModel with array
+    │   ├── CheckboxToggle.vue        # Conditional field reveal
+    │   ├── RadioGroup.vue            # defineModel, withDefaults
+    │   ├── RadioBar.vue              # Radio option bar
+    │   ├── RadioTabs.vue             # Tab-style toggle
+    │   ├── RadioAmountBar.vue        # Pricing options
+    │   ├── OptionsBar.vue            # Pill-style tags
+    │   ├── ToggleSwitch.vue          # defineModel, CSS toggle
+    │   ├── RangeSlider.vue           # defineModel, range input
+    │   ├── HorizontalDivider.vue     # Configurable divider
+    │   ├── TooltipIcon.vue           # CSS-only tooltip
+    │   ├── StepperWizard.vue         # KeepAlive, Transition, Pinia
+    │   ├── ThemeToggle.vue           # Dark mode switch
+    │   └── ErrorBoundary.vue         # onErrorCaptured
+    └── form/
+        ├── FormWizard.vue            # Form orchestrator
+        ├── FormStepHeader.vue        # Step header with counter
+        └── steps/
+            ├── DriverStep.vue        # Validation, storeToRefs, watch
+            ├── VehicleStep.vue       # Section switching
+            ├── VehicleListSection.vue
+            ├── VehicleDetailsSection.vue
+            └── TariffStep.vue        # Dynamic components, markRaw
+```
 
 ## Getting Started
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes. 
-See deployment for notes on how to deploy the project on a live system.
 
-Application URL in development environment:
- * http://localhost - Application (port configurable dans docker/.env.local) 
+### Local Development (without Docker)
 
-### Prerequisites
-* docker
-* docker-compose
-* make
-* [docker-sync](https://blog.kovah.de/en/2019/docker-sync/) (macOS only)
+Requires Node.js 20.19+ or 22+.
 
-### Repository authentication (Optional)
-If you are using a private repository, create an authentication file in your home folder
 ```bash
-vim ~/.composer/auth.json
-
-{
-    "http-basic": {
-        "YOUR-REPO-URL.com": {
-            "username": "YOUR_USERNAME",
-            "password": "YOUR_PASSWORD"
-        }
-    }
-}
-
-```
-Set permission for the file ``~/.composer/auth.json``
-```bash
-chmod 0600 ~/.composer/auth.json
+cd project-data/app
+npm install
+npm run dev
 ```
 
-### Using Docker
-#### Hostname definition
+Open `http://localhost:8080` in your browser.
 
-Put following lines  into /etc/hosts file 
-```bash
-127.0.0.1  YOUR-APP-NAME.local
-```
+### Docker Development (recommended)
 
-#### Create local configuration file  (optional)
-Create docker/.env.local files if you want to override default .env parameter (infrastructure and application) for your development environment 
-```bash
-cp docker/.env.local.dist docker/.env.local
-```
-Change docker exposed port
-* To change exposed port number edit the variables ``*_EXPOSE`` in the file ``docker\.env.local``
+No local Node.js required. Everything runs inside the container.
 
-
-#### Checking running dockercontainers 
-Stop dockercontainers from other project before starting dockercontainers of this project, otherwise using ```docker/.env.local``` to change the exposed port. Use this command to show running dockercontainers and existing exposed port. 
-
-**Notice:** one exposed port number can not using twice. 
-```bash
-docker ps
-```
-
-#### Starting docker and entering for installation 
-Build the dockers and start application
 ```bash
 make app-build-start
 ```
 
-For more information about possible commands call
+Or manually:
+
 ```bash
-make help
+docker run --rm -p 5173:5173 \
+  -v "$(pwd)/project-data/app:/app" -w /app \
+  node:22-slim sh -c "npm install && npx vite --host 0.0.0.0"
 ```
 
-### Development
-#### Working with XDEBUG
-* Activate enviroment variable **APACHE_XDEBUG_ENABLED=1** in the file docker/.env.local and restart the dockercontainers of this project
-```bash
-make app-restart
-```
-* Activate the PHP debug listener "Run -> Start Listening for PHP Debug Connections" in your PHPStorm 
-* Install and activate XDEBUG Extension in your browser
-    * Chrome XDebug Extension: [Xdebug helper](https://chrome.google.com/webstore/detail/xdebug-helper/eadndfjplgieldjbigjakmdgkmoaaaoc?hl=en)
-    * Firefox XDebug Extension: [Xdebug helper](https://addons.mozilla.org/en-US/firefox/addon/xdebug-helper-for-firefox/)
-* Activate debug option "Run -> Break at first line in PHP scripts"
-* Reload the page in the browser and return to PhpStorm. In the Incoming Connection From <Debugging Engine> dialog, select the path mappings so that PhpStorm can map the remote files on the web server to the local files in your project. **Notice:** Choose the option "Manually choose local file or project" and click the button "Accept"
-* Deactivate debug option "Run -> Break at first line in PHP scripts"
-* Add additional debug path mappings
-    * Open the debug settings "File -> Settings" and select "Languages & Frameworks -> PHP -> Servers" in the Settings dialog
-    * Add following path mappings
-        * project-data/app <=> /var/www/html
+Open `http://localhost:5173`.
 
-**Notice:** [more information for using xdebug with phpstorm](https://www.jetbrains.com/help/phpstorm/zero-configuration-debugging.html)
+### Available Commands
 
+| Command | Description |
+|---|---|
+| `npm run dev` | Vite dev server with HMR |
+| `npm run build` | Type-check + production build |
+| `npm run preview` | Preview production build |
+| `npm run type-check` | TypeScript validation |
+| `npm run lint` | ESLint with auto-fix |
+| `npm run format` | Prettier formatting |
+| `npm run test` | Vitest in watch mode |
+| `npm run test:run` | Single test run |
 
+### Docker Commands (Makefile)
 
-## Infrastructure for application
-### Prod-Enviroment
-* Apache2
+| Command | Description |
+|---|---|
+| `make app-build-start` | Build containers + install deps |
+| `make app-restart` | Restart all containers |
+| `make app-logs` | Stream Node.js container logs |
+| `make app-codestyle` | Run ESLint inside container |
+| `make app-unittest` | Run tests inside container |
+| `make app-shell` | Shell into Node.js container |
+| `make app-build-package-prod` | Production build in container |
 
-### Dev-Enviroment
-* Apache2
-* Nodejs 10.15.1
+## Features
 
+### Dark Mode
+Toggle between light and dark themes. Preference is persisted in localStorage and respects the OS `prefers-color-scheme` setting on first visit.
 
-## Deployment
-###  Feature Branch Deployment
-This jenkins pipeline is used to deyploy a feature branch to review environment.
+### Form State Persistence
+Form data is automatically saved to localStorage as you type (via Pinia `watch()` with `{ deep: true }`). Refreshing the page restores your progress.
 
-1. Start the jenkins job "YOUR-APP-NAME-DFB-CI-Pipeline" via Jenkins Blue Ocean.
-2. Select the feature branch to deploy. Notice: There is a timeout for 60s. If the timeout is over and to branch is selected, the job stops automatic. 
-3. If Pipeline is finished, then click on the stage "deploy info" and open the entry "print message" to show the deployed url.
-4. Go to browser and open the deployed url. 
+### Toast Notifications
+Non-intrusive notifications rendered via `<Teleport to="body">` with `<TransitionGroup>` animations and auto-dismiss.
 
-### CI-Pipeline
-1. todo.
+### Form Validation
+Field-level validation using a composable with configurable rules (`required`, `minLength`, `postalCode`, etc.).
 
-### CD-Pipeline
-1. todo.
+### Progress Tracking
+A header progress bar shows overall form completion percentage, computed reactively from the Pinia store.
 
+## Configuration
 
-## Configuration Required
+Replace all `YOUR-*` placeholders before deploying. See [CONFIGURATION.md](CONFIGURATION.md) for the complete list.
 
-### Variables à remplacer avant utilisation :
-
-1. **Dans jenkins/parameters.yml :**
-   - `YOUR-GITLAB-HOST.com` : votre serveur GitLab
-   - `YOUR-USERNAME` : votre nom d'utilisateur GitLab
-   - `YOUR-PROJECT` : nom de votre projet
-   - `YOUR-APP-NAME` : nom de votre application
-   - `YOUR-DOMAIN.com` : votre domaine
-   - `YOUR-TELEGRAM-*-CHAT-ID` : vos IDs de chat Telegram
-   - `YOUR-RANCHER-HOST.com` : votre serveur Rancher
-   - `YOUR-DOCKER-REPO.com` : votre registre Docker
-   - `YOUR-ORG` : votre organisation
-   - `YOUR-NAMESPACE` : votre namespace Kubernetes
-   - `YOUR-DEPLOYMENT-NAME` : nom de votre déploiement
-
-2. **Dans project-data/app/src/components/Header.vue :**
-   - `YOUR COMPANY NAME` : nom de votre entreprise
-   - `Your Company Description` : description de votre entreprise
-   - `Your Slogan Here` : votre slogan
-   - Remplacer le placeholder du logo par votre propre logo
-
-3. **Dans README.md :**
-   - `YOUR-APP-NAME.local` : le nom local de votre application
-   - `YOUR-REPO-URL.com` : l'URL de votre dépôt
-
-4. **Dans .git/config :**
-   - L'URL du dépôt Git a été mise à jour pour utiliser des placeholders
-
-## Auteur
+## Author
 
 **Vermont Nandjou**
 Email: kuwadigital2020@gmail.com
 
-## FAQ
-1. Problem with composer install or composer update (macOS only)
-   * Set memory settings of docker to 8 GB under `preferences -> resources -> memory`
+## License
+
+Private — All rights reserved.
